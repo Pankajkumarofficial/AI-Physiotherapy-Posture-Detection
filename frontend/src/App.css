@@ -423,6 +423,13 @@ li {
   width: min(100%, 520px);
 }
 
+.alert-header {
+  align-items: start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
 .posture-alert h2 {
   color: #9f3838;
   margin-bottom: 8px;
@@ -473,6 +480,19 @@ li {
 .posture-alert button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.alert-close-button {
+  align-items: center;
+  background: transparent !important;
+  color: #9f3838 !important;
+  display: inline-flex;
+  font-size: 1.6rem;
+  justify-content: center;
+  line-height: 1;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 !important;
 }
 
 @media (max-width: 920px) {

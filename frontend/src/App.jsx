@@ -55,7 +55,7 @@ export default function App() {
         score={postureCoach.score}
         topSuggestion={postureCoach.topSuggestion}
         onCheckAgain={postureCoach.captureLiveFrame}
-        onClose={() => postureCoach.setAlertOpen(false)}
+        onClose={postureCoach.closeAlert}
       />
     </div>
   );

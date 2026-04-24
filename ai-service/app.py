@@ -16,7 +16,6 @@ from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 from PIL import Image, ImageDraw
 
-
 app = Flask(__name__)
 CORS(app)
 

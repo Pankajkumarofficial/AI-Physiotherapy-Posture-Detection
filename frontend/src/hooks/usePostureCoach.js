@@ -27,6 +27,7 @@ export function usePostureCoach() {
   const streamRef = useRef(null);
   const liveTimerRef = useRef(null);
   const analyzingLiveRef = useRef(false);
+  const alertDismissedRef = useRef(false);
 
   const selectedExercise = useMemo(
     () => exercises.find((exercise) => exercise.id === exerciseId),
@@ -93,12 +94,23 @@ export function usePostureCoach() {
       }
 
       const data = await analyzeImageBlob(blob);
+      const scoreBelowThreshold = data.score < alertThreshold;
+
       setResult(data);
-      setAlertOpen(data.score < alertThreshold);
-      setLiveStatus(data.score >= alertThreshold ? "Posture looks good" : "Correction needed");
+      setAlertOpen((currentOpen) => {
+        if (!scoreBelowThreshold) {
+          alertDismissedRef.current = false;
+
+          // Keep the current alert open until the user closes it manually.
+          return currentOpen;
+        }
+
+        return currentOpen || !alertDismissedRef.current;
+      });
+      setLiveStatus(scoreBelowThreshold ? "Correction needed" : "Posture looks good");
       setLastCheckedAt(getCurrentTimeLabel());
     } catch (liveError) {
-      setResult(null);
+      // Preserve the last successful posture result until a new valid capture succeeds.
       setLiveStatus("Waiting for a clear posture");
       setError({
         message: liveError.message || "Live analysis failed.",
@@ -191,11 +203,14 @@ export function usePostureCoach() {
 
     setLoading(true);
     setError(null);
+    alertDismissedRef.current = false;
 
     try {
       const data = await analyzeImageBlob(file, file.name);
+      const scoreBelowThreshold = data.score < alertThreshold;
+
       setResult(data);
-      setAlertOpen(data.score < alertThreshold);
+      setAlertOpen(scoreBelowThreshold);
       setLastCheckedAt(getCurrentTimeLabel());
     } catch (submitError) {
       setResult(null);
@@ -255,11 +270,23 @@ export function usePostureCoach() {
   function handleExerciseChange(nextExerciseId) {
     setExerciseId(nextExerciseId);
     setResult(null);
+    setAlertOpen(false);
+    alertDismissedRef.current = false;
   }
 
   function handleThresholdChange(nextThreshold) {
     setAlertThreshold(nextThreshold);
-    setAlertOpen(result ? result.score < nextThreshold : false);
+    const shouldOpenAlert = result ? result.score < nextThreshold : false;
+    setAlertOpen(shouldOpenAlert);
+
+    if (!shouldOpenAlert) {
+      alertDismissedRef.current = false;
+    }
+  }
+
+  function closeAlert() {
+    alertDismissedRef.current = true;
+    setAlertOpen(false);
   }
 
   return {
@@ -287,7 +314,7 @@ export function usePostureCoach() {
     handleFileChange,
     handleSubmit,
     handleThresholdChange,
-    setAlertOpen,
+    closeAlert,
     setInputMode,
     startCamera,
     stopCamera
